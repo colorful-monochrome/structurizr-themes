@@ -33,6 +33,26 @@ kv = infrastructureNode "Key Vault" {
 
 Tag names must match the theme's exact strings (they're the `tag` values in `theme.json`).
 
+## Finding the right tag for a service
+
+Tags must match the theme **exactly** or the element gets no icon. To find the tag for a service, grep the theme JSON:
+
+```bash
+# Azure — find the tag for, e.g., MySQL / Key Vault / a VM
+curl -s https://colorful-monochrome.github.io/structurizr-themes/microsoft-azure-2023.01.24/theme.json \
+  | python3 -c "import json,sys; [print(e['tag']) for e in json.load(sys.stdin)['elements'] if e.get('tag')]" \
+  | grep -i mysql
+```
+
+Common Azure examples: `Microsoft Azure - Virtual Machine`, `- Key Vaults`, `- Azure Database MySQL Server`, `- Route Tables`, `- Recovery Services Vaults`, `- Managed Identities`, `- Subnet`, `- Network Security Groups`, `- Subscriptions`, `- Resource Groups`.
+
+## Gotchas
+
+- **A wrong theme version fails silently.** `theme microsoft-azure-2025.11` (a version that doesn't exist) returns HTTP 403 — Structurizr loads *no* theme and you get plain gray boxes with no error. This is exactly what happened before this repo existed. **Always verify by rendering** (icons should appear).
+- **Bare theme names don't resolve** — use the full `theme.json` URL.
+- **Deployment views:** don't rely on `autolayout` for deeply-nested deployment nodes — it over-spreads. Lay them out manually (Structurizr saves your positions when there's no `autolayout`).
+- **Verify a render:** run Structurizr locally (`docker run -d -p 8080:8080 -v <dir>:/usr/local/structurizr structurizr/structurizr local`; the old `structurizr/lite` image is now a deprecation stub), open `http://localhost:8080/workspace/1`, and confirm icons show.
+
 ## Contents
 
 | Folder | Theme | Icons |
